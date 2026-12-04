@@ -16,3 +16,17 @@ python prefix_tuning/experiments/continual_prefix/online_rag_router.py \
 ```
 
 The input uses the OpenAI-style `messages` and optional `tools` fields. The command prints the same module-ID response shape as the evaluation router.
+
+## MCP selector
+
+MCP receives the same visible input. It uses the Qwen3-Embedding tokenizer for the shared input-length cap. A Qwen3-4B router reads seven skill cards with thinking enabled and generates a `mount_memory_kv` call. It can return any subset of `c0` through `c6`, including an empty list. The parser retries malformed output once and exposes the parse outcome. The answer engine uses the returned IDs to mount the resident KV blocks.
+
+```bash
+python prefix_tuning/experiments/continual_prefix/online_mcp_router.py \
+  --router-model /path/to/Qwen3-4B \
+  --input-tokenizer /path/to/Qwen3-Embedding-0.6B \
+  --skill-cards /path/to/mcp_kv_skill_cards_k7.json \
+  < request.json
+```
+
+Supply cards as a JSON array. Each entry has `id`, `skill_name`, `when_to_apply`, `what_works`, `what_to_avoid`, and `suggested_workflow` fields. Use the same card-to-block mapping as the answer model.
